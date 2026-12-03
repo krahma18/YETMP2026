@@ -59,8 +59,8 @@
   }
 
   function show(it) {
-    var img = back.querySelector('img');
-    img.src = it.url;
+    back.querySelector('.ph').src = it.url;
+    back.querySelector('.bg').src = it.url; // latar blur agar layar terisi penuh
     back.querySelector('.q').textContent = it.quote ? '“' + it.quote + '”' : ''; // textContent: aman dari XSS
     back.querySelector('.t').textContent = it.team && it.team !== 'No Tim' ? it.team : '';
     back.classList.add('on'); front.classList.remove('on');

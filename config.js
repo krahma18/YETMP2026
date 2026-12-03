@@ -1,7 +1,7 @@
 // Konfigurasi front-end (aman dipublikasikan: tidak ada token/API key di sini).
 window.TMP_CONFIG = {
   // Tempel URL Web App Apps Script (berakhiran /exec) setelah deploy.
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbznCv9MmPHfnlWsBmLIZMgsLyhBHhrnT4vaRHWZ5CQ0jk-EgzbzNLBJBC_2YegrVdOJ/exec',
 
   // Slideshow
   POLL_SECONDS: 25,     // cek foto baru tiap N detik

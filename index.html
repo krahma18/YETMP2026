@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B0B3A">
+<title>TMP Bergelora 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======================= MODE TAMU ======================= -->
+<main id="guest" hidden>
+
+  <section id="s-home" class="screen active home">
+    <img class="logo-big" src="assets/logo.png" alt="TMP Bergelora 2026">
+    <div class="home-mid">
+      <h1 class="h title">TMP<br>Bergelora</h1>
+      <h2 class="sub">Share moment bahagiamu</h2>
+      <div class="icon-row" aria-hidden="true">
+        <img src="assets/retro.png" alt=""><img src="assets/radio.png" alt=""><img src="assets/kaset.png" alt="">
+        <img src="assets/dingdong.png" alt=""><img src="assets/tamagotchi.png" alt="">
+      </div>
+    </div>
+    <div class="stack">
+      <button class="btn big" id="btn-start">Mulai berfoto</button>
+      <p class="hint center">1 foto · pilih tim · edit · bagikan ke layar bersama</p>
+    </div>
+  </section>
+
+  <section id="s-team" class="screen">
+    <div>
+      <p class="eyebrow">Langkah 1 dari 4</p>
+      <h1 class="h h-md">Pilih timmu</h1>
+    </div>
+    <div id="team-grid" class="team-grid" role="group" aria-label="Pilihan tim"></div>
+    <p class="hint">“No Tim” = foto tanpa label dan tanpa ikon.</p>
+    <button class="btn big mt-auto" id="btn-team-next" disabled>Lanjut ke kamera</button>
+  </section>
+
+  <section id="s-cam" class="screen cam">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="cam-guide" aria-hidden="true"></div>
+    <div class="cam-top">
+      <button class="chip" id="btn-cam-back">Kembali</button>
+      <label for="cam-select" class="cam-label">Kamera</label>
+      <select id="cam-select" class="chip select" aria-label="Pilih kamera"></select>
+      <span id="cam-team" class="cam-team"></span>
+    </div>
+    <p id="cam-rotate" class="cam-rotate">Putar HP ke posisi landscape</p>
+    <div id="cam-msg" class="cam-msg" hidden>
+      <p id="cam-msg-text"></p>
+      <button class="btn" id="btn-cam-retry">Coba lagi</button>
+    </div>
+    <button class="shutter" id="btn-shutter" aria-label="Ambil foto"></button>
+    <div id="flash" class="flash"></div>
+  </section>
+
+  <section id="s-edit" class="screen">
+    <div class="row between">
+      <h1 class="h h-sm">Edit fotomu</h1>
+      <button class="chip warn" id="btn-retake">Foto ulang</button>
+    </div>
+
+    <canvas id="edit-canvas" class="edit-canvas" width="1600" height="1400" aria-label="Pratinjau foto dengan frame"></canvas>
+    <p class="hint" id="badge-hint">Geser badge tim untuk memindahkannya. Sentuh area di luar badge untuk menggulir.</p>
+
+    <div class="chips" role="group" aria-label="Filter">
+      <button class="chip on" data-filter="normal" aria-pressed="true">Normal</button>
+      <button class="chip" data-filter="hangat" aria-pressed="false">Hangat</button>
+      <button class="chip" data-filter="bw" aria-pressed="false">Hitam putih</button>
+      <button class="chip" data-filter="neon" aria-pressed="false">Neon</button>
+    </div>
+
+    <div class="sliders">
+      <label>Kecerahan <input type="range" id="rg-bright" min="-40" max="40" value="0"></label>
+      <label>Kontras <input type="range" id="rg-contrast" min="-40" max="40" value="0"></label>
+      <label id="lb-badge">Ukuran badge <input type="range" id="rg-badge" min="60" max="150" value="100"></label>
+    </div>
+
+    <div class="row">
+      <button class="chip" id="btn-rotate">Putar 90°</button>
+      <button class="chip" id="btn-change-team">Ganti tim</button>
+    </div>
+
+    <div>
+      <label for="quote" class="lbl">Komentar / quote <span class="opt">(opsional)</span></label>
+      <textarea id="quote" rows="2" maxlength="120" placeholder="Boleh dikosongkan"></textarea>
+      <div class="counter"><span id="q-count">0</span>/120</div>
+    </div>
+
+    <div id="share-status" class="share-status" role="status" aria-live="polite" hidden>
+      <p id="share-msg"></p>
+      <button class="btn small" id="btn-share-retry" hidden>Coba lagi</button>
+    </div>
+
+    <div class="row actions">
+      <button class="btn ghost" id="btn-download">Unduh</button>
+      <button class="btn" id="btn-share">Bagikan</button>
+    </div>
+  </section>
+
+  <section id="s-done" class="screen done">
+    <div class="check" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1B0B3A" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg>
+    </div>
+    <h1 class="h h-md">Foto terkirim!</h1>
+    <p class="hint center">Fotomu segera tampil di layar bersama (maks. ±30 detik).</p>
+    <figure class="done-card">
+      <img id="done-img" alt="Fotomu yang sudah dibagikan">
+      <figcaption id="done-quote"></figcaption>
+    </figure>
+    <div class="stack mt-auto">
+      <button class="btn" id="btn-again">Foto lagi</button>
+      <button class="btn ghost" id="btn-download2">Unduh salinan</button>
+    </div>
+  </section>
+</main>
+
+<div id="net-banner" class="net-banner" hidden>Tidak ada koneksi. Kamu masih bisa mengedit dan Unduh.</div>
+
+<!-- ======================= MODE SLIDESHOW (?mode=show) ======================= -->
+<main id="show" hidden>
+  <header class="show-head">
+    <img src="assets/logo.png" alt="TMP Bergelora 2026" class="show-logo">
+    <div class="show-title h">Share moment bahagiamu</div>
+  </header>
+  <div class="stage" id="stage">
+    <article class="slide" id="slide-a"><img alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
+    <article class="slide" id="slide-b"><img alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
+    <div id="show-empty" class="show-empty" hidden>
+      <img src="assets/logo.png" alt="">
+      <p class="h">Belum ada foto, ayo berfoto!</p>
+    </div>
+  </div>
+  <footer class="show-foot">
+    <span id="show-count"></span>
+    <span id="show-net" hidden>Koneksi putus, memutar foto yang ada</span>
+    <span id="show-hint" class="show-hint">Ketuk layar atau tekan F untuk layar penuh</span>
+  </footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/show.js"></script>
+</body>
+</html>

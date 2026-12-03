@@ -33,7 +33,7 @@
 
   <section id="s-team" class="screen">
     <div>
-      <p class="eyebrow">Langkah 1 dari 4</p>
+      <p class="eyebrow">Langkah 1 dari 2</p>
       <h1 class="h h-md">Pilih timmu</h1>
     </div>
     <div id="team-grid" class="team-grid" role="group" aria-label="Pilihan tim"></div>
@@ -41,9 +41,9 @@
     <button class="btn big mt-auto" id="btn-team-next" disabled>Lanjut ke kamera</button>
   </section>
 
+  <!-- Kamera: full layar, tanpa bingkai penyempit -->
   <section id="s-cam" class="screen cam">
     <video id="video" playsinline muted autoplay></video>
-    <div class="cam-guide" aria-hidden="true"></div>
     <div class="cam-top">
       <button class="chip" id="btn-cam-back">Kembali</button>
       <label for="cam-select" class="cam-label">Kamera</label>
@@ -59,14 +59,26 @@
     <div id="flash" class="flash"></div>
   </section>
 
+  <!-- Hasil: langsung muncul setelah jepret -->
+  <section id="s-result" class="screen result">
+    <canvas id="result-canvas" class="res-canvas" aria-label="Hasil fotomu"></canvas>
+    <div class="res-bar">
+      <button class="chip warn" id="btn-res-retake">Foto ulang</button>
+      <button class="btn ghost" id="btn-res-download">Unduh</button>
+      <button class="btn" id="btn-res-share">Share moment</button>
+      <button class="btn ghost" id="btn-res-edit">Edit</button>
+    </div>
+  </section>
+
+  <!-- Edit: hanya muncul jika memilih Edit -->
   <section id="s-edit" class="screen">
     <div class="row between">
       <h1 class="h h-sm">Edit fotomu</h1>
       <button class="chip warn" id="btn-retake">Foto ulang</button>
     </div>
 
-    <canvas id="edit-canvas" class="edit-canvas" width="1600" height="1400" aria-label="Pratinjau foto dengan frame"></canvas>
-    <p class="hint" id="badge-hint">Geser badge tim untuk memindahkannya. Sentuh area di luar badge untuk menggulir.</p>
+    <canvas id="edit-canvas" class="edit-canvas" aria-label="Pratinjau foto dengan frame"></canvas>
+    <p class="hint" id="badge-hint">Geser badge tim untuk memindahkannya.</p>
 
     <div class="chips" role="group" aria-label="Filter">
       <button class="chip on" data-filter="normal" aria-pressed="true">Normal</button>
@@ -78,7 +90,6 @@
     <div class="sliders">
       <label>Kecerahan <input type="range" id="rg-bright" min="-40" max="40" value="0"></label>
       <label>Kontras <input type="range" id="rg-contrast" min="-40" max="40" value="0"></label>
-      <label id="lb-badge">Ukuran badge <input type="range" id="rg-badge" min="60" max="150" value="100"></label>
     </div>
 
     <div class="row">
@@ -86,20 +97,9 @@
       <button class="chip" id="btn-change-team">Ganti tim</button>
     </div>
 
-    <div>
-      <label for="quote" class="lbl">Komentar / quote <span class="opt">(opsional)</span></label>
-      <textarea id="quote" rows="2" maxlength="120" placeholder="Boleh dikosongkan"></textarea>
-      <div class="counter"><span id="q-count">0</span>/120</div>
-    </div>
-
-    <div id="share-status" class="share-status" role="status" aria-live="polite" hidden>
-      <p id="share-msg"></p>
-      <button class="btn small" id="btn-share-retry" hidden>Coba lagi</button>
-    </div>
-
     <div class="row actions">
       <button class="btn ghost" id="btn-download">Unduh</button>
-      <button class="btn" id="btn-share">Bagikan</button>
+      <button class="btn" id="btn-share">Share moment</button>
     </div>
   </section>
 
@@ -120,17 +120,33 @@
   </section>
 </main>
 
+<!-- Popup Share moment: quote opsional -->
+<div id="share-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sm-title">
+  <div class="modal-card">
+    <h2 id="sm-title" class="h h-sm">Share moment</h2>
+    <div>
+      <label for="quote" class="lbl">Komentar / quote <span class="opt">(opsional)</span></label>
+      <textarea id="quote" rows="3" maxlength="120" placeholder="Boleh dikosongkan"></textarea>
+      <div class="counter"><span id="q-count">0</span>/120</div>
+    </div>
+    <div id="share-status" class="share-status" role="status" aria-live="polite" hidden>
+      <p id="share-msg"></p>
+      <button class="btn small" id="btn-share-retry" hidden>Coba lagi</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="btn-share-cancel">Batal</button>
+      <button class="btn" id="btn-share-send">Share</button>
+    </div>
+  </div>
+</div>
+
 <div id="net-banner" class="net-banner" hidden>Tidak ada koneksi. Kamu masih bisa mengedit dan Unduh.</div>
 
 <!-- ======================= MODE SLIDESHOW (?mode=show) ======================= -->
 <main id="show" hidden>
-  <header class="show-head">
-    <img src="assets/logo.png" alt="TMP Bergelora 2026" class="show-logo">
-    <div class="show-title h">Share moment bahagiamu</div>
-  </header>
   <div class="stage" id="stage">
-    <article class="slide" id="slide-a"><img alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
-    <article class="slide" id="slide-b"><img alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
+    <article class="slide" id="slide-a"><img class="bg" alt=""><img class="ph" alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
+    <article class="slide" id="slide-b"><img class="bg" alt=""><img class="ph" alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
     <div id="show-empty" class="show-empty" hidden>
       <img src="assets/logo.png" alt="">
       <p class="h">Belum ada foto, ayo berfoto!</p>

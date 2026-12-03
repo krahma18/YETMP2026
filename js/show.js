@@ -7,7 +7,7 @@
   $('show').hidden = false;
   document.title = 'TMP Bergelora - Showing';
 
-  var items = [], idx = 0, queue = [], seen = {}, bad = {}, front = $('slide-a'), back = $('slide-b');
+  var items = [], deck = [], lastId = null, queue = [], seen = {}, bad = {}, front = $('slide-a'), back = $('slide-b');
   var slideSec = loadSpeed(), timer = null, firstLoad = true, playing = false, idleT = null;
 
   function loadSpeed() {
@@ -33,17 +33,29 @@
     if (!items.length) { $('show-empty').hidden = false; }
   }
 
+  // Urutan acak: setiap "putaran" mengacak semua foto, lalu diputar satu per satu (tanpa pengulangan sampai habis)
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function nextFromDeck() {
+    if (!items.length) return null;
+    if (!deck.length) {
+      deck = shuffle(items.slice());
+      if (deck.length > 1 && deck[0].id === lastId) { var t = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = t; } // jangan sama dengan foto terakhir
+    }
+    return deck.shift();
+  }
+
   function mergeItems(list) {
     var ids = {}; list.forEach(function (it) { ids[it.id] = 1; });
-    var currentId = items[idx % Math.max(items.length, 1)] && items[idx % items.length].id;
     if (!firstLoad) {
       list.forEach(function (it) { if (!seen[it.id]) queue.push(it); }); // foto baru diputar berikutnya
     }
     list.forEach(function (it) { seen[it.id] = 1; });
     queue = queue.filter(function (it) { return ids[it.id]; });
+    deck = deck.filter(function (it) { return ids[it.id]; }); // foto yang disembunyikan keluar dari putaran
     items = list;
-    var pos = items.findIndex(function (it) { return it.id === currentId; });
-    idx = pos >= 0 ? pos + 1 : Math.min(idx, items.length);
     firstLoad = false;
     $('show-empty').hidden = items.length > 0;
   }
@@ -51,14 +63,14 @@
   async function next() {
     clearTimeout(timer);
     var it = null, tries = 0;
-    while (tries++ < Math.max(items.length, 1) + queue.length) {
-      var cand = queue.length ? queue.shift() : (items.length ? items[idx++ % items.length] : null);
+    while (tries++ < items.length + queue.length + 1) {
+      var cand = queue.length ? queue.shift() : nextFromDeck();
       if (!cand) break;
       if (bad[cand.id] && bad[cand.id] > 2) continue;
       if (await preload(cand.url)) { it = cand; break; }
       bad[cand.id] = (bad[cand.id] || 0) + 1; // gagal muat: lewati
     }
-    if (it) show(it);
+    if (it) { lastId = it.id; show(it); }
     timer = setTimeout(next, slideSec * 1000);
   }
 
@@ -69,8 +81,7 @@
     back.querySelector('.t').textContent = it.team && it.team !== 'No Tim' ? it.team : '';
     back.classList.add('on'); front.classList.remove('on');
     var t = front; front = back; back = t;
-    var pos = items.findIndex(function (x) { return x.id === it.id; });
-    $('show-count').textContent = items.length ? 'Foto ' + (pos + 1) + ' dari ' + items.length : '';
+    $('show-count').textContent = items.length ? items.length + ' foto' : '';
     $('show-empty').hidden = true;
   }
 

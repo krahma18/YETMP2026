@@ -13,6 +13,13 @@ TMP-Bergelora/
 └─ apps-script/        Code.gs + appsscript.json  (ditempel ke Apps Script, BUKAN diunggah ke GitHub Pages)
 ```
 
+## Alur tamu (cepat)
+1. Layar awal langsung **pilih tim**; ketuk tim = langsung ke kamera **full layar** (tanpa bingkai penyempit; foto akhir = persis yang terlihat di layar kamera).
+2. Setelah jepret, **hasil langsung muncul** dengan 3 pilihan: **Unduh**, **Share moment**, **Edit** (+ Foto ulang).
+3. **Edit** (opsional): filter, kecerahan/kontras, putar, ganti tim, geser badge tim (ukuran badge tetap). Lalu pilih **Unduh** atau **Share moment**.
+4. **Share moment** membuka popup quote (opsional, maks. 120 karakter) -> **Share**.
+5. Foto dibingkai neon memenuhi seluruh area; logo TMP Bergelora + "2026" kecil di kiri atas, badge tim di kanan atas (bisa digeser di Edit). Slideshow menampilkan foto **full layar** dengan quote di atasnya. Sebelum layar penuh, ada slider **Kecepatan foto** (3-30 detik per foto, tersimpan di browser); slider hilang saat layar penuh.
+
 ## Keputusan teknis
 - **Tanpa duplikasi file:** foto asli disimpan di subfolder tim; di folder "TMP Bergelora" dibuat *shortcut Drive* ke file yang sama. Slideshow membaca dari Sheet (kolom Link Tampil), jadi tetap jalan walau shortcut gagal dibuat.
 - **CORS:** POST memakai `Content-Type: text/plain` (permintaan "simple", tanpa preflight). GET list memakai `fetch` biasa.
@@ -91,7 +98,9 @@ Anda butuh: akun Google (yang punya akses edit ke folder utama), akun GitHub, da
 **Android (Chrome)**
 - [ ] Izin kamera muncul; daftar kamera terisi; ganti kamera berfungsi.
 - [ ] Layar penuh + landscape otomatis; foto 1x tertangkap.
-- [ ] Filter, kecerahan/kontras, putar, geser dan ubah ukuran badge.
+- [ ] Setelah jepret hasil langsung muncul; Unduh / Share moment / Edit berfungsi dari layar hasil.
+- [ ] Edit: filter, kecerahan/kontras, putar, geser badge; lalu Unduh / Share moment.
+- [ ] Popup quote: kosong tetap bisa Share; teks >120 karakter tidak bisa diketik.
 - [ ] Unduh: file JPEG muncul di Downloads/Galeri.
 - [ ] Bagikan: file masuk subfolder tim + shortcut di "TMP Bergelora" + 1 baris Sheet.
 
@@ -99,6 +108,7 @@ Anda butuh: akun Google (yang punya akses edit ke folder utama), akun GitHub, da
 - [ ] Kamera berjalan (harus https). Layar penuh/auto-landscape tidak didukung iOS: putar HP manual (ada petunjuknya).
 - [ ] Unduh membuka lembar Bagikan (pilih *Simpan Gambar* atau *Simpan ke File*).
 - [ ] Filter tidak patah-patah; badge bisa digeser.
+- [ ] Foto di layar kamera sama dengan hasil (tidak ada bagian terpotong yang tidak terlihat).
 
 **Koneksi lambat/offline**
 - [ ] Mode pesawat saat Bagikan: muncul "offline" + Coba lagi; Unduh tetap bisa.

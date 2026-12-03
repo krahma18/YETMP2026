@@ -15,30 +15,19 @@
 <!-- ======================= MODE TAMU ======================= -->
 <main id="guest" hidden>
 
-  <section id="s-home" class="screen active home">
-    <img class="logo-big" src="assets/logo.png" alt="TMP Bergelora 2026">
-    <div class="home-mid">
-      <h1 class="h title">TMP<br>Bergelora</h1>
-      <h2 class="sub">Share moment bahagiamu</h2>
-      <div class="icon-row" aria-hidden="true">
-        <img src="assets/retro.png" alt=""><img src="assets/radio.png" alt=""><img src="assets/kaset.png" alt="">
-        <img src="assets/dingdong.png" alt=""><img src="assets/tamagotchi.png" alt="">
+  <!-- Layar awal = pilih tim. Ketuk tim -> langsung kamera -->
+  <section id="s-team" class="screen active">
+    <header class="team-head">
+      <img src="assets/logo.png" alt="TMP Bergelora 2026" class="team-logo">
+      <div>
+        <h1 class="h title-sm">TMP Bergelora</h1>
+        <p class="sub-sm">Share moment bahagiamu</p>
       </div>
-    </div>
-    <div class="stack">
-      <button class="btn big" id="btn-start">Mulai berfoto</button>
-      <p class="hint center">1 foto · pilih tim · edit · bagikan ke layar bersama</p>
-    </div>
-  </section>
-
-  <section id="s-team" class="screen">
-    <div>
-      <p class="eyebrow">Langkah 1 dari 2</p>
-      <h1 class="h h-md">Pilih timmu</h1>
-    </div>
+      <button class="chip" id="btn-team-cancel" hidden>Batal</button>
+    </header>
+    <p class="eyebrow">Pilih timmu</p>
     <div id="team-grid" class="team-grid" role="group" aria-label="Pilihan tim"></div>
-    <p class="hint">“No Tim” = foto tanpa label dan tanpa ikon.</p>
-    <button class="btn big mt-auto" id="btn-team-next" disabled>Lanjut ke kamera</button>
+    <p class="hint">Ketuk tim untuk langsung berfoto. “No Tim” = foto tanpa label dan tanpa ikon.</p>
   </section>
 
   <!-- Kamera: full layar, tanpa bingkai penyempit -->
@@ -144,6 +133,14 @@
 
 <!-- ======================= MODE SLIDESHOW (?mode=show) ======================= -->
 <main id="show" hidden>
+  <div class="show-ctrl" id="show-ctrl">
+    <label for="speed">Kecepatan foto</label>
+    <span>Cepat</span>
+    <input type="range" id="speed" min="3" max="30" step="1" value="10" aria-describedby="speed-val">
+    <span>Lambat</span>
+    <output id="speed-val" for="speed">10 dtk/foto</output>
+    <button class="chip" id="btn-fs">Layar penuh</button>
+  </div>
   <div class="stage" id="stage">
     <article class="slide" id="slide-a"><img class="bg" alt=""><img class="ph" alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>
     <article class="slide" id="slide-b"><img class="bg" alt=""><img class="ph" alt=""><div class="cap"><p class="q"></p><p class="t"></p></div></article>

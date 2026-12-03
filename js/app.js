@@ -1,5 +1,5 @@
 /* TMP Bergelora - mode tamu
- * Alur: tim -> kamera (full layar) -> hasil langsung muncul -> [Unduh | Share moment | Edit]
+ * Alur: pilih tim (layar awal, ketuk langsung kamera) -> kamera (full layar) -> hasil langsung muncul -> [Unduh | Share moment | Edit]
  *       Edit -> [Unduh | Share moment]; Share moment -> popup quote (opsional) -> kirim
  */
 (function () {
@@ -72,15 +72,18 @@
       if (t.icon) { var im = document.createElement('img'); im.src = t.icon; im.alt = ''; b.appendChild(im); }
       else { var n = document.createElement('span'); n.className = 'noicon'; n.setAttribute('aria-hidden', 'true'); b.appendChild(n); }
       var l = document.createElement('span'); l.textContent = t.name; b.appendChild(l);
-      b.addEventListener('click', function () { selectTeam(t); });
+      b.addEventListener('click', function () { chooseTeam(t); });
       grid.appendChild(b);
     });
   }
-  function selectTeam(t) {
-    state.team = t; state.badge = null;
-    document.querySelectorAll('.team-card').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.key === t.key)); });
-    $('btn-team-next').disabled = false;
-    $('btn-team-next').textContent = state.returnToEdit ? 'Simpan pilihan tim' : 'Lanjut ke kamera';
+  function markTeam(t) {
+    document.querySelectorAll('.team-card').forEach(function (c) { c.setAttribute('aria-pressed', String(!!t && c.dataset.key === t.key)); });
+  }
+  // Ketuk tim: dari alur awal langsung ke kamera; dari Edit (ganti tim) kembali ke Edit
+  function chooseTeam(t) {
+    state.team = t; state.badge = null; markTeam(t);
+    if (state.returnToEdit) { state.returnToEdit = false; $('btn-team-cancel').hidden = true; go('s-edit'); prepare(); }
+    else openCamera();
   }
 
   /* ---------- kamera ---------- */
@@ -218,8 +221,8 @@
     var fs = ih * 0.46;
     x.font = '700 ' + fs + 'px "Space Grotesk", sans-serif';
     var tw = x.measureText(t.name).width;
-    var w = pad + iw + gap + tw + pad, h = ih + pad * 2, m = W * 0.025;
-    var bx = state.badge ? state.badge.x : m, by = state.badge ? state.badge.y : H - h - m;
+    var w = pad + iw + gap + tw + pad, h = ih + pad * 2, m = W * 0.035;
+    var bx = state.badge ? state.badge.x : W - w - m, by = state.badge ? state.badge.y : m; // default: kanan atas
     bx = Math.max(0, Math.min(W - w, bx)); by = Math.max(0, Math.min(H - h, by));
     state.badge = { x: bx, y: by };
     return { x: bx, y: by, w: w, h: h, iw: iw, ih: ih, pad: pad, gap: gap, im: im, name: t.name, fs: fs };
@@ -235,18 +238,18 @@
     x.restore();
     x.lineWidth = Math.max(3, W * 0.0025); x.strokeStyle = '#29B6FF';
     var o = W * 0.014; x.strokeRect(o, o, W - 2 * o, H - 2 * o);
-    // logo + "2026" di bagian atas (boleh menutupi foto)
+    // logo + "2026" kecil di kiri atas (boleh menutupi foto)
     if (images.logo) {
-      var lh = Math.min(H * 0.27, 250), lw = lh * images.logo.width / images.logo.height;
-      if (lw > W * 0.6) { lw = W * 0.6; lh = lw * images.logo.height / images.logo.width; }
-      var ly = H * 0.03;
-      x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 22;
-      x.drawImage(images.logo, (W - lw) / 2, ly, lw, lh); x.restore();
-      var fs = lh * 0.3;
+      var lh = Math.min(H * 0.2, 190), lw = lh * images.logo.width / images.logo.height;
+      if (lw > W * 0.3) { lw = W * 0.3; lh = lw * images.logo.height / images.logo.width; }
+      var lx = W * 0.035, ly = H * 0.04;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 20;
+      x.drawImage(images.logo, lx, ly, lw, lh); x.restore();
+      var fs = lh * 0.3, cx = lx + lw / 2, by0 = ly + lh + fs * 0.85;
       x.save(); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
-      x.font = fs + 'px Bungee, sans-serif'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 14;
-      x.lineWidth = fs * 0.2; x.strokeStyle = '#FF2E93'; x.strokeText('2026', W / 2, ly + lh + fs * 0.82);
-      x.fillStyle = '#FFD83D'; x.fillText('2026', W / 2, ly + lh + fs * 0.82); x.restore();
+      x.font = fs + 'px Bungee, sans-serif'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 12;
+      x.lineWidth = fs * 0.2; x.strokeStyle = '#FF2E93'; x.strokeText('2026', cx, by0);
+      x.fillStyle = '#FFD83D'; x.fillText('2026', cx, by0); x.restore();
     }
     // badge tim
     var L = badgeLayout(x);
@@ -370,12 +373,8 @@
 
   /* ---------- event ---------- */
   function bind() {
-    $('btn-start').addEventListener('click', function () { state.returnToEdit = false; go('s-team'); });
-    $('btn-team-next').addEventListener('click', function () {
-      if (!state.team) return;
-      if (state.returnToEdit) { state.returnToEdit = false; go('s-edit'); prepare(); } else openCamera();
-    });
-    $('btn-cam-back').addEventListener('click', function () { go('s-team'); });
+    $('btn-team-cancel').addEventListener('click', function () { state.returnToEdit = false; $('btn-team-cancel').hidden = true; go('s-edit'); prepare(); });
+    $('btn-cam-back').addEventListener('click', function () { state.returnToEdit = false; markTeam(null); go('s-team'); });
     $('btn-cam-retry').addEventListener('click', function () { startCam($('cam-select').value || undefined); });
     $('cam-select').addEventListener('change', function (e) { startCam(e.target.value); });
     $('btn-shutter').addEventListener('click', capture);
@@ -389,7 +388,7 @@
     // layar edit
     $('btn-retake').addEventListener('click', openCamera);
     $('btn-rotate').addEventListener('click', function () { state.rot = (state.rot + 1) % 4; rebuildBase(); });
-    $('btn-change-team').addEventListener('click', function () { state.returnToEdit = true; go('s-team'); selectTeam(state.team || TEAMS[0]); });
+    $('btn-change-team').addEventListener('click', function () { state.returnToEdit = true; $('btn-team-cancel').hidden = false; markTeam(state.team); go('s-team'); });
     document.querySelectorAll('[data-filter]').forEach(function (b) {
       b.addEventListener('click', function () {
         state.filter = b.dataset.filter;
@@ -413,9 +412,7 @@
     // selesai
     $('btn-download2').addEventListener('click', download);
     $('btn-again').addEventListener('click', function () {
-      state.team = null; state.returnToEdit = false;
-      document.querySelectorAll('.team-card').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
-      $('btn-team-next').disabled = true; $('btn-team-next').textContent = 'Lanjut ke kamera'; go('s-team');
+      state.team = null; state.returnToEdit = false; $('btn-team-cancel').hidden = true; markTeam(null); go('s-team');
     });
 
     var nb = $('net-banner');

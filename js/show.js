@@ -8,8 +8,12 @@
   document.title = 'TMP Bergelora - Showing';
 
   var items = [], idx = 0, queue = [], seen = {}, bad = {}, front = $('slide-a'), back = $('slide-b');
-  var timer = null, firstLoad = true, playing = false, idleT = null;
+  var slideSec = loadSpeed(), timer = null, firstLoad = true, playing = false, idleT = null;
 
+  function loadSpeed() {
+    try { var v = parseInt(localStorage.getItem('tmp_speed'), 10); if (v >= 3 && v <= 30) return v; } catch (e) {}
+    return Math.max(3, Math.min(30, C.SLIDE_SECONDS || 10));
+  }
   function preload(url) {
     return new Promise(function (res) { var i = new Image(); i.onload = function () { res(true); }; i.onerror = function () { res(false); }; i.src = url; });
   }
@@ -55,7 +59,7 @@
       bad[cand.id] = (bad[cand.id] || 0) + 1; // gagal muat: lewati
     }
     if (it) show(it);
-    timer = setTimeout(next, (C.SLIDE_SECONDS || 10) * 1000);
+    timer = setTimeout(next, slideSec * 1000);
   }
 
   function show(it) {
@@ -69,6 +73,21 @@
     $('show-count').textContent = items.length ? 'Foto ' + (pos + 1) + ' dari ' + items.length : '';
     $('show-empty').hidden = true;
   }
+
+  /* pengaturan kecepatan (tampil hanya saat belum layar penuh) */
+  var sp = $('speed'), spv = $('speed-val');
+  function showSpeed() { spv.textContent = slideSec + ' dtk/foto'; }
+  sp.value = slideSec; showSpeed();
+  sp.addEventListener('input', function () {
+    slideSec = +sp.value; showSpeed();
+    try { localStorage.setItem('tmp_speed', String(slideSec)); } catch (e) {}
+  });
+  sp.addEventListener('change', function () {
+    if (playing) { clearTimeout(timer); timer = setTimeout(next, slideSec * 1000); } // terapkan segera
+  });
+  ['click', 'mousemove', 'keydown'].forEach(function (ev) { $('show-ctrl').addEventListener(ev, function (e) { e.stopPropagation(); }); });
+  $('btn-fs').addEventListener('click', function () { toggleFs(); });
+  document.addEventListener('fullscreenchange', function () { $('show').classList.toggle('fs', !!document.fullscreenElement); });
 
   /* layar penuh, cegah layar tidur, sembunyikan kursor */
   function toggleFs() {
@@ -84,7 +103,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !wl) keepAwake(); });
   function wake() {
     $('show').classList.remove('idle'); $('show-hint').style.visibility = 'visible';
-    clearTimeout(idleT); idleT = setTimeout(function () { $('show').classList.add('idle'); $('show-hint').style.visibility = 'hidden'; }, 4000);
+    clearTimeout(idleT); idleT = setTimeout(function () { if (document.fullscreenElement) { $('show').classList.add('idle'); $('show-hint').style.visibility = 'hidden'; } }, 4000);
     if (!wl) keepAwake();
   }
   $('show').addEventListener('click', function () { toggleFs(); wake(); });

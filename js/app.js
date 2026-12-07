@@ -1,5 +1,5 @@
 /* TMP Bergelora - mode tamu
- * Alur: pilih tim (layar awal, ketuk langsung kamera) -> kamera (full layar) -> hasil langsung muncul -> [Unduh | Share moment | Edit]
+ * Alur: pilih tim (layar awal, ketuk langsung kamera) -> kamera (full layar) ATAU galeri -> hasil langsung muncul -> [Unduh | Share moment | Edit]
  *       Edit -> [Unduh | Share moment]; Share moment -> popup quote (opsional) -> kirim
  */
 (function () {
@@ -149,6 +149,11 @@
     if (sa >= 1) { W = MAX_SIDE; H = Math.round(MAX_SIDE / sa); } else { H = MAX_SIDE; W = Math.round(MAX_SIDE * sa); }
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     c.getContext('2d').drawImage(v, (vw - tw) / 2, (vh - th) / 2, tw, th, 0, 0, W, H);
+    acceptRaw(c, W, H);
+  }
+
+  // Dipakai bersama oleh kamera dan galeri
+  function acceptRaw(c, W, H) {
     state.raw = c; state.W = W; state.H = H;
     state.rot = 0; state.filter = 'normal'; state.bright = 0; state.contrast = 0;
     state.badge = null; state.shared = false; state.clientId = uuid();
@@ -157,6 +162,33 @@
     [$('edit-canvas'), $('result-canvas')].forEach(function (cv) { cv.width = W; cv.height = H; });
     go('s-result');
     prepare();
+  }
+
+  // Pilih foto dari galeri: seluruh foto dipakai (tanpa dipotong), diperkecil ke sisi terpanjang 1600 px
+  async function fromGallery(file) {
+    if (!file) return;
+    var okType = /^image\//.test(file.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '');
+    if (!okType) { toast('File harus berupa foto'); return; }
+    if (file.size > 30 * 1024 * 1024) { toast('Foto terlalu besar (maks. 30 MB)'); return; }
+    var src = null, url = null;
+    try {
+      if (window.createImageBitmap) {
+        try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { src = null; }
+      }
+      if (!src) { url = URL.createObjectURL(file); src = await loadImg(url); }
+      if (!src) throw new Error('decode');
+      var sw = src.width, sh = src.height;
+      var sa = Math.max(0.6, Math.min(2.4, sw / sh)), tw, th;
+      if (sw / sh > sa) { th = sh; tw = sh * sa; } else { tw = sw; th = sw / sa; } // hanya dipotong jika sangat ekstrem
+      var W, H;
+      if (sa >= 1) { W = MAX_SIDE; H = Math.round(MAX_SIDE / sa); } else { H = MAX_SIDE; W = Math.round(MAX_SIDE * sa); }
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d').drawImage(src, (sw - tw) / 2, (sh - th) / 2, tw, th, 0, 0, W, H);
+      if (src.close) src.close();
+      acceptRaw(c, W, H);
+    } catch (e) {
+      toast('Foto tidak bisa dibuka. Coba foto lain (JPG/PNG).');
+    } finally { if (url) URL.revokeObjectURL(url); $('gallery-input').value = ''; }
   }
 
   /* ---------- render ---------- */
@@ -378,6 +410,10 @@
     $('btn-cam-retry').addEventListener('click', function () { startCam($('cam-select').value || undefined); });
     $('cam-select').addEventListener('change', function (e) { startCam(e.target.value); });
     $('btn-shutter').addEventListener('click', capture);
+    var pickGallery = function () { $('gallery-input').click(); };
+    $('btn-gallery').addEventListener('click', pickGallery);
+    $('btn-cam-gallery').addEventListener('click', pickGallery);
+    $('gallery-input').addEventListener('change', function (e) { fromGallery(e.target.files && e.target.files[0]); });
 
     // layar hasil
     $('btn-res-retake').addEventListener('click', openCamera);

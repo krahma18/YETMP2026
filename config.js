@@ -4,8 +4,8 @@ window.TMP_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbznCv9MmPHfnlWsBmLIZMgsLyhBHhrnT4vaRHWZ5CQ0jk-EgzbzNLBJBC_2YegrVdOJ/exec',
 
   // Slideshow
-  POLL_SECONDS: 25,     // cek foto baru tiap N detik
-  SLIDE_SECONDS: 10,    // lama tiap foto tampil
+  POLL_SECONDS: 20,     // cek foto baru tiap N detik
+  SLIDE_SECONDS: 4,    // lama tiap foto tampil
 
   // Foto & input
   MAX_QUOTE: 120,       // quote opsional, maks. karakter

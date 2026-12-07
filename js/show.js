@@ -7,12 +7,13 @@
   $('show').hidden = false;
   document.title = 'TMP Bergelora - Showing';
 
+  var DEFAULT_SEC = 4; // lama tiap foto tampil (detik); bisa diubah lewat slider sebelum layar penuh
   var items = [], deck = [], lastId = null, queue = [], seen = {}, bad = {}, front = $('slide-a'), back = $('slide-b');
   var slideSec = loadSpeed(), timer = null, firstLoad = true, playing = false, idleT = null;
 
   function loadSpeed() {
-    try { var v = parseInt(localStorage.getItem('tmp_speed'), 10); if (v >= 3 && v <= 30) return v; } catch (e) {}
-    return Math.max(3, Math.min(30, C.SLIDE_SECONDS || 10));
+    try { var v = parseInt(localStorage.getItem('tmp_speed2'), 10); if (v >= 3 && v <= 30) return v; } catch (e) {}
+    return DEFAULT_SEC;
   }
   function preload(url) {
     return new Promise(function (res) { var i = new Image(); i.onload = function () { res(true); }; i.onerror = function () { res(false); }; i.src = url; });
@@ -91,7 +92,7 @@
   sp.value = slideSec; showSpeed();
   sp.addEventListener('input', function () {
     slideSec = +sp.value; showSpeed();
-    try { localStorage.setItem('tmp_speed', String(slideSec)); } catch (e) {}
+    try { localStorage.setItem('tmp_speed2', String(slideSec)); } catch (e) {}
   });
   sp.addEventListener('change', function () {
     if (playing) { clearTimeout(timer); timer = setTimeout(next, slideSec * 1000); } // terapkan segera
@@ -101,6 +102,12 @@
   document.addEventListener('fullscreenchange', function () { $('show').classList.toggle('fs', !!document.fullscreenElement); });
 
   /* layar penuh, cegah layar tidur, sembunyikan kursor */
+  function enterFs() {
+    try {
+      var el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) {}
+  }
   function toggleFs() {
     try {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -117,7 +124,17 @@
     clearTimeout(idleT); idleT = setTimeout(function () { if (document.fullscreenElement) { $('show').classList.add('idle'); $('show-hint').style.visibility = 'hidden'; } }, 4000);
     if (!wl) keepAwake();
   }
-  $('show').addEventListener('click', function () { toggleFs(); wake(); });
+  // Layar penuh otomatis: browser hanya mengizinkan setelah sentuhan/klik/tombol pertama.
+  // Dicoba langsung saat dibuka; jika ditolak, sentuhan/klik/tombol APA PUN (di luar panel kecepatan) langsung masuk layar penuh.
+  enterFs();
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (document.fullscreenElement) return;
+      if (e.target && e.target.closest && e.target.closest('#show-ctrl')) return;
+      enterFs();
+    }, true);
+  });
+  $('show').addEventListener('click', function () { enterFs(); wake(); }); // klik tidak lagi keluar dari layar penuh (keluar: Esc atau tombol F)
   document.addEventListener('mousemove', wake);
   document.addEventListener('keydown', function (e) { if (e.key === 'f' || e.key === 'F') toggleFs(); wake(); });
 

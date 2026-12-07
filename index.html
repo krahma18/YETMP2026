@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261204a">
+<link rel="stylesheet" href="css/style.css?v=20261207b">
 </head>
 <body>
 
@@ -43,8 +43,11 @@
     <div id="cam-msg" class="cam-msg" hidden>
       <p id="cam-msg-text"></p>
       <button class="btn" id="btn-cam-retry">Coba lagi</button>
+      <button class="btn ghost" id="btn-cam-gallery">Pilih dari galeri</button>
     </div>
     <button class="shutter" id="btn-shutter" aria-label="Ambil foto"></button>
+    <button class="chip gallery" id="btn-gallery">Galeri</button>
+    <input type="file" id="gallery-input" accept="image/*" hidden>
     <div id="flash" class="flash"></div>
   </section>
 
@@ -159,7 +162,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js?v=20261204a"></script>
-<script src="js/app.js?v=20261204a"></script>
+<script src="js/app.js?v=20261207b"></script>
 <script src="js/show.js?v=20261207a"></script>
 </body>
 </html>

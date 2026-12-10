@@ -59,8 +59,14 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:'
 .cam-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 14px 8px;background:rgba(27,11,58,.75)}
 .cam-label{font-size:13px;font-weight:700}
 .cam-team{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
-.cam-rotate{display:none;position:absolute;left:0;right:0;bottom:18px;margin:0;text-align:center;font-weight:700;color:var(--yellow);text-shadow:0 1px 4px #000}
-@media (orientation:portrait){.cam-rotate{display:block}.shutter{bottom:70px!important;right:50%!important;transform:translateX(50%)}}
+/* catatan orientasi: kamera hanya untuk foto landscape; layar lain (hasil, popup quote) boleh portrait */
+.cam-rotate{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:999px;background:rgba(27,11,58,.82);border:2px solid var(--yellow);color:var(--yellow);font-size:13px;pointer-events:none;text-align:center;white-space:nowrap}
+.rot-long{display:none}
+@media (orientation:portrait){
+  .cam-rotate{left:10%;right:10%;top:50%;bottom:auto;transform:translateY(-50%);padding:18px;border-radius:16px;font-size:20px;background:rgba(27,11,58,.94);white-space:normal}
+  .rot-long{display:block;margin-top:8px;font-size:14px;font-weight:500;color:#fff}
+  .shutter{opacity:.3;pointer-events:none;top:auto;bottom:70px;right:50%;margin-top:0;transform:translateX(50%)}
+}
 .shutter{position:absolute;right:max(20px,env(safe-area-inset-right));top:50%;margin-top:-42px;width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:var(--pink);cursor:pointer;padding:0}
 .shutter:active{transform:scale(.94)}
 .cam-msg{position:absolute;inset:60px 24px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:rgba(27,11,58,.92);border-radius:16px;padding:20px}

@@ -47,7 +47,12 @@
   }
   function go(id) {
     document.querySelectorAll('#guest .screen').forEach(function (s) { s.classList.toggle('active', s.id === id); });
-    if (id !== 's-cam') { stopCam(); if (id !== 's-result') exitFs(); }
+    if (id !== 's-cam') {
+      stopCam();
+      // lepas kunci landscape agar layar hasil/popup quote bisa dipakai portrait (lebih mudah mengetik)
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      if (id !== 's-result') exitFs();
+    }
     window.scrollTo(0, 0);
   }
   function exitFs() { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
@@ -137,6 +142,7 @@
 
   // Foto akhir = persis yang terlihat di layar kamera (apa yang Anda lihat = hasilnya)
   function capture() {
+    if (window.matchMedia && window.matchMedia('(orientation:portrait)').matches) { toast('Foto landscape yaa, putar HP dulu'); return; }
     var v = $('video');
     if (!v.videoWidth) { toast('Kamera belum siap'); return; }
     var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
